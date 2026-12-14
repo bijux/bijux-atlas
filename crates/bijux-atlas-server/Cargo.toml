@@ -44,7 +44,7 @@ tracing-opentelemetry = "0.34"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
 
 [dependencies.tikv-jemallocator]
-version = "0.7"
+version = "0.8"
 optional = true
 
 [dev-dependencies]
