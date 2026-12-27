@@ -46,8 +46,8 @@ The decoder produces a canonical feature model before SQLite is written. Its
 summary and hashes are emitted as evidence, alongside source facts and sequence
 normalization traces. This makes two important comparisons possible:
 
-- query-semantic equality asks whether two builds should answer supported
-  queries the same way;
+- query-semantic equality compares the fields in the declared canonical
+  query-semantic payload; it does not establish every query response;
 - lineage-sensitive equality includes source and normalization decisions that
   may differ even when query results are equivalent.
 
@@ -121,8 +121,33 @@ the command succeeds and deep verification passes for the exact identity.
 
 Resume may continue a compatible interrupted job. A changed source hash,
 dataset identity, or policy requires a distinct build decision. Normalized
-replay compares decoded counts when enabled, but it does not replace source
-provenance or artifact verification.
+replay, when enabled, checks the decoded normalized record stream against the
+ordered gene, transcript, and exon records prepared from the current extraction.
+It rejects missing, extra, malformed, reordered, or materially different
+records, including equal-count mismatches. Both explicit normalized debug
+output and replay (which emits that output) are disabled in production mode.
+
+For fixed sources, policy, and toolchain, these checks support different claims:
+
+| Check | Supported claim | Not established |
+| --- | --- | --- |
+| `ingest-replay` count diagnostic | decoded record counts | record content equality |
+| opt-in normalized replay during ingest | round-trip equality of the normalized record envelope and payload | an independent source decode or rebuild |
+| canonical query-semantic hash | equality of the declared query-semantic payload | equality of every query response |
+| canonical lineage-sensitive hash and source hashes | equality of the recorded canonical lineage and source bytes | biological correctness or every possible policy/toolchain input |
+| manifest artifact hashes and deep verification | integrity of the declared artifact bytes | independent byte-for-byte reproducibility |
+
+The record comparison uses decoded JSON values in the writer's deterministic
+order, not the compressed bytes. For example, changing a gene name changes the
+normalized record and source lineage, even though the current canonical
+query-semantic payload excludes gene names. A semantic hash match alone
+therefore cannot establish equality of every normalized field. A different
+source or policy can produce a different normalized stream while passing its own
+round trip. Compare the
+separate source, policy, toolchain, semantic, and lineage identities when
+qualifying builds; a count match or a successful round trip alone is not a
+cross-build equivalence claim. None of these checks establishes the biological
+correctness of upstream annotations.
 
 See [Ingest workflows](../workflows/ingest-workflows.md) for the user journey
 and [Artifact and store contracts](../contracts/artifact-and-store-contracts.md)

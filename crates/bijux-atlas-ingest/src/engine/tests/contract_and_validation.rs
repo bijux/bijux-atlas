@@ -153,12 +153,110 @@ fn normalized_replay_matches_db_content_counts() {
 }
 
 #[test]
+fn normalized_replay_distinguishes_repeated_builds_and_changed_source() {
+    fn decoded(run: &IngestResult) -> Vec<u8> {
+        let path = run.normalized_debug_path.as_ref().expect("normalized path");
+        let file = std::fs::File::open(path).expect("open normalized output");
+        zstd::stream::decode_all(file).expect("decode normalized output")
+    }
+
+    let root = tempdir().expect("baseline tempdir");
+    let mut baseline = opts(root.path(), StrictnessMode::Strict);
+    baseline.normalized_replay_mode = true;
+    let original = ingest_dataset(&baseline).expect("original ingest");
+
+    let repeat_root = tempdir().expect("repeat tempdir");
+    let mut repeat = opts(repeat_root.path(), StrictnessMode::Strict);
+    repeat.normalized_replay_mode = true;
+    let repeated = ingest_dataset(&repeat).expect("repeated ingest");
+    assert_eq!(decoded(&original), decoded(&repeated));
+    assert_eq!(
+        original.manifest.canonical_query_semantic_sha256,
+        repeated.manifest.canonical_query_semantic_sha256
+    );
+    assert_eq!(
+        original.manifest.canonical_lineage_sha256,
+        repeated.manifest.canonical_lineage_sha256
+    );
+
+    let changed_root = tempdir().expect("changed source tempdir");
+    let gff = changed_root.path().join("changed.gff3");
+    let contents = std::fs::read_to_string(&baseline.gff3_path).expect("read fixture");
+    std::fs::write(&gff, contents.replace("Name=BRCA1", "Name=ALTERNATE"))
+        .expect("write changed fixture");
+    let mut changed = opts(changed_root.path(), StrictnessMode::Strict);
+    changed.gff3_path = gff;
+    changed.normalized_replay_mode = true;
+    let modified = ingest_dataset(&changed).expect("changed source ingest");
+
+    let original_counts = replay_normalized_counts(
+        original
+            .normalized_debug_path
+            .as_ref()
+            .expect("original path"),
+    )
+    .expect("original counts");
+    let modified_counts = replay_normalized_counts(
+        modified
+            .normalized_debug_path
+            .as_ref()
+            .expect("modified path"),
+    )
+    .expect("modified counts");
+    assert_eq!(original_counts, modified_counts);
+    assert_ne!(decoded(&original), decoded(&modified));
+    assert_ne!(
+        original.manifest.checksums.gff3_sha256,
+        modified.manifest.checksums.gff3_sha256
+    );
+    // The current semantic payload excludes gene names. Equal semantic
+    // hashes therefore cannot establish equality of all normalized fields.
+    assert_eq!(
+        original.manifest.canonical_query_semantic_sha256,
+        modified.manifest.canonical_query_semantic_sha256
+    );
+    assert_ne!(
+        original.manifest.canonical_lineage_sha256,
+        modified.manifest.canonical_lineage_sha256
+    );
+
+    let coordinate_root = tempdir().expect("coordinate change tempdir");
+    let gff = coordinate_root.path().join("changed.gff3");
+    std::fs::write(&gff, contents.replace("gene\t1\t20", "gene\t1\t21"))
+        .expect("write coordinate fixture");
+    let mut coordinate_change = opts(coordinate_root.path(), StrictnessMode::Strict);
+    coordinate_change.gff3_path = gff;
+    coordinate_change.normalized_replay_mode = true;
+    let coordinate_run = ingest_dataset(&coordinate_change).expect("coordinate change ingest");
+    assert_eq!(
+        original_counts,
+        replay_normalized_counts(
+            coordinate_run
+                .normalized_debug_path
+                .as_ref()
+                .expect("coordinate path")
+        )
+        .expect("coordinate counts")
+    );
+    assert_ne!(decoded(&original), decoded(&coordinate_run));
+    assert_ne!(
+        original.manifest.canonical_query_semantic_sha256,
+        coordinate_run.manifest.canonical_query_semantic_sha256
+    );
+}
+
+#[test]
 fn normalized_output_is_blocked_in_prod_mode() {
     let root = tempdir().expect("tempdir");
     let mut o = opts(root.path(), StrictnessMode::Strict);
     o.prod_mode = true;
     o.emit_normalized_debug = true;
     let err = ingest_dataset(&o).expect_err("prod mode must reject normalized");
+    assert!(err.to_string().contains("disabled in production mode"));
+
+    o.emit_normalized_debug = false;
+    o.normalized_replay_mode = true;
+    let err = ingest_dataset(&o).expect_err("replay also emits normalized debug output");
     assert!(err.to_string().contains("disabled in production mode"));
 }
 
