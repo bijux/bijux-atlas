@@ -17,16 +17,16 @@
       "sha": "45bfe0192ca1faeb007ade9deae92b16b8254a0d"
     },
     "actions/dependency-review-action": {
-      "ref": "v4.9.0",
-      "sha": "a1d282b36b6f3519aa1f3fc636f609c47dddb294"
+      "ref": "v5.0.1",
+      "sha": "bbc44d14a204704ccc493733616cd1e93a0321ec"
     },
     "actions/deploy-pages": {
       "ref": "v5",
       "sha": "368f82528645a54fb793d4d04e342629a3f51346"
     },
     "actions/setup-node": {
-      "ref": "v7.1.0",
-      "sha": "949feb2413d6458794dcd2491c4babbbce0c15c1"
+      "ref": "v7.2.0",
+      "sha": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"
     },
     "actions/setup-python": {
       "ref": "v7.1.0",
@@ -41,8 +41,8 @@
       "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9"
     },
     "actions/upload-pages-artifact": {
-      "ref": "v5",
-      "sha": "fc324d3547104276b827a68afc52ff2a11cc49c9"
+      "ref": "v5.0.1",
+      "sha": "184611a949513b20f61dfa428290541c8711cfdf"
     },
     "azure/setup-helm": {
       "sha": "1a275c3b69536ee54be43f2070a358922e12c8d4",
@@ -54,27 +54,27 @@
     },
     "dtolnay/rust-toolchain": {
       "ref": "master",
-      "sha": "683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+      "sha": "d915a31d3cb64096b97269d1c7dd6373c82e7d31"
     },
     "helm/kind-action": {
       "ref": "v1",
       "sha": "ef37e7f390d99f746eb8b610417061a60e82a6cc"
     },
     "peter-evans/create-pull-request": {
-      "ref": "v7.0.8",
-      "sha": "5f6978faf089d4d20b00c7766989d076bb2fc7f1"
+      "ref": "v8.1.4",
+      "sha": "197560e40247a4a511e4a792e6dbcfbcabd37b03"
     },
     "softprops/action-gh-release": {
-      "ref": "v3.0.4",
-      "sha": "8a0cd651e5b2365bd640854a3fa5dfc70e4875f3"
+      "ref": "v3.0.6",
+      "sha": "76df9a0d4636bcedaa4271df5a97749b18adabf5"
     },
     "actions/github-script": {
       "ref": "v9.0.0",
       "sha": "3a2844b7e9c422d3c10d287c895573f7108da1b3"
     },
     "astral-sh/setup-uv": {
-      "ref": "v10.3.3",
-      "sha": "68559e99cc807c1eb7e9238fd43a15bba460eec2"
+      "ref": "v10.4.2",
+      "sha": "36300bab3f61b84e19f32b6bd26b7897f3c7e951"
     },
     "actions/setup-java": {
       "ref": "v6.0.1",
@@ -85,8 +85,8 @@
       "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
     },
     "ruby/setup-ruby": {
-      "sha": "b3aaceaef7e0ee231b499e7b5f49c03fc1d32199",
-      "ref": "v1.338.0"
+      "sha": "d04e0ade5751d863a3a446549819cebffb0a6973",
+      "ref": "v1.349.0"
     }
   },
   "images": {

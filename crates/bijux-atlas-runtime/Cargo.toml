@@ -46,7 +46,7 @@ tracing = "0.1"
 semver.workspace = true
 
 [dependencies.tikv-jemallocator]
-version = "0.7"
+version = "0.8"
 optional = true
 
 [dev-dependencies]
@@ -58,7 +58,7 @@ proptest = "1"
 regex = "1.11"
 tempfile = "=3.27.0"
 tiny_http = "0.12"
-walkdir = "2"
+walkdir = "3"
 
 [[test]]
 name = "contracts_runtime_foundations"
