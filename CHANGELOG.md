@@ -10,6 +10,13 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 ## Unreleased
 
 
+### [#201](https://github.com/bijux/bijux-atlas/pull/201) — accepted shared dependency adoption
+
+- Adopt accepted Std `0721b9104440e8df231d24d854c225fffd0a19ae` for runtime and documentation, including DOMPurify 3.5.1, es-toolkit 1.54.0 and the matching Mermaid assets, integrity metadata and licenses.
+- Regenerate the selected shared libraries and governed GitHub files while preserving product code, Cargo files, authored documentation, Make files and repository-owned tooling.
+- Verify exact source/package hashes, complete governed projection and docs ownership; retain the unchanged pre-existing actionlint diagnostics without claiming a clean actionlint or zero-advisory result.
+
+
 ### Changed
 
 - Consolidate dependency proposals in [#176](https://github.com/bijux/bijux-atlas/pull/176): qualify TOML 1.2, SHA-2 0.11, HMAC 0.13 and the revision-date plugin patch; repair constant-time utility and bundled SQLite advisories with Rust 1.89; adopt accepted shared workflow action pins and preserve hash and cursor compatibility.
