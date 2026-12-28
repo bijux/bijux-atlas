@@ -54,6 +54,12 @@ pub(crate) fn run_ingest(args: IngestCliArgs, output_mode: OutputMode) -> Result
     };
 
     let report_only = args.report_only || matches!(strictness, StrictnessMode::ReportOnly);
+    if report_only && args.normalized_replay {
+        return Err(
+            "validation: --normalized-replay cannot be combined with --report-only or --strictness report-only"
+                .to_string(),
+        );
+    }
     let verified_inputs = resolve_verify_and_lock_inputs(
         &args.gff3,
         &args.fasta,

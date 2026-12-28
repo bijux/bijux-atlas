@@ -125,13 +125,30 @@ fn report_only_writes_qc_and_anomaly_without_sqlite_manifest() {
     assert!(out.anomaly_report_path.exists());
     assert!(!out.sqlite_path.exists());
     assert!(!out.manifest_path.exists());
+    assert!(out.normalized_debug_path.is_none());
+}
+
+#[test]
+fn report_only_rejects_normalized_replay_before_writing_artifacts() {
+    let root = tempdir().expect("tempdir");
+    let output = root.path().join("output");
+    let mut o = opts(&output, StrictnessMode::ReportOnly);
+    o.report_only = true;
+    o.normalized_replay_mode = true;
+
+    let err = ingest_dataset(&o).expect_err("report-only cannot verify replay");
+    assert!(
+        err.to_string()
+            .contains("report-only ingest cannot verify normalized replay"),
+        "unexpected error: {err}"
+    );
+    assert!(!output.exists());
 }
 
 #[test]
 fn normalized_replay_matches_db_content_counts() {
     let root = tempdir().expect("tempdir");
     let mut o = opts(root.path(), StrictnessMode::Strict);
-    o.emit_normalized_debug = true;
     o.normalized_replay_mode = true;
     let run = ingest_dataset(&o).expect("ingest");
     let normalized = run.normalized_debug_path.clone().expect("normalized path");

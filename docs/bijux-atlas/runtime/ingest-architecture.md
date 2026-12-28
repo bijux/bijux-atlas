@@ -126,6 +126,11 @@ ordered gene, transcript, and exon records prepared from the current extraction.
 It rejects missing, extra, malformed, reordered, or materially different
 records, including equal-count mismatches. Both explicit normalized debug
 output and replay (which emits that output) are disabled in production mode.
+Report-only ingest cannot verify normalized replay: the CLI rejects
+`--normalized-replay` together with `--report-only` or
+`--strictness report-only`, and the ingest API rejects simultaneous
+`report_only` and `normalized_replay_mode` options before writing artifacts.
+Run replay independently of report-only diagnostics.
 
 For fixed sources, policy, and toolchain, these checks support different claims:
 

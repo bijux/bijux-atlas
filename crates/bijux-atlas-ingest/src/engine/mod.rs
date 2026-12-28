@@ -173,6 +173,12 @@ pub fn ingest_dataset_with_events(
             "dataset identity is required; implicit default dataset is forbidden".to_string(),
         ));
     }
+    if opts.report_only && opts.normalized_replay_mode {
+        return Err(IngestError(
+            "report-only ingest cannot verify normalized replay; disable report-only or normalized replay"
+                .to_string(),
+        ));
+    }
     let _effective_threads = annotation::parallelism_policy(opts.max_threads)?;
     if opts.prod_mode && (opts.emit_normalized_debug || opts.normalized_replay_mode) {
         return Err(IngestError(
