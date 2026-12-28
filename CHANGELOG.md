@@ -10,10 +10,11 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 ## Unreleased
 
 
-### [#201](https://github.com/bijux/bijux-atlas/pull/201) — accepted shared dependency adoption
+### [#201](https://github.com/bijux/bijux-atlas/pull/201) — shared and Rust dependency security fixes
 
 - Adopt accepted Std `0721b9104440e8df231d24d854c225fffd0a19ae` for runtime and documentation, including DOMPurify 3.5.1, es-toolkit 1.54.0 and the matching Mermaid assets, integrity metadata and licenses.
-- Regenerate the selected shared libraries and governed GitHub files while preserving product code, Cargo files, authored documentation, Make files and repository-owned tooling.
+- Reconcile the six accepted action pins with the positive toolchain inventory and existing workflow callers, preserving workflow duties, permissions and the Rust 1.89 compiler.
+- Patch serde_json to 1.0.157 and URL to 2.5.9 with its required form_urlencoded 1.2.3 dependency; preserve every other locked package and product source, Cargo manifests, authored documentation, Make files and docs tool locks.
 - Verify exact source/package hashes, complete governed projection and docs ownership; retain the unchanged pre-existing actionlint diagnostics without claiming a clean actionlint or zero-advisory result.
 
 
