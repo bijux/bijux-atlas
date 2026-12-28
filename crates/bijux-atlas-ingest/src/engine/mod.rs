@@ -173,8 +173,14 @@ pub fn ingest_dataset_with_events(
             "dataset identity is required; implicit default dataset is forbidden".to_string(),
         ));
     }
+    if opts.report_only && opts.normalized_replay_mode {
+        return Err(IngestError(
+            "report-only ingest cannot verify normalized replay; disable report-only or normalized replay"
+                .to_string(),
+        ));
+    }
     let _effective_threads = annotation::parallelism_policy(opts.max_threads)?;
-    if opts.prod_mode && opts.emit_normalized_debug {
+    if opts.prod_mode && (opts.emit_normalized_debug || opts.normalized_replay_mode) {
         return Err(IngestError(
             "policy gate: normalized debug output is disabled in production mode".to_string(),
         ));
@@ -292,6 +298,7 @@ pub fn explain_region_query_plan(sqlite_path: &Path) -> Result<Vec<String>, Inge
     explain_plan_for_region_query(sqlite_path)
 }
 
+/// Count normalized records without asserting content or source equivalence.
 pub fn replay_normalized_counts(path: &Path) -> Result<annotation::ReplayCounts, IngestError> {
     annotation::replay_counts_from_normalized(path)
 }

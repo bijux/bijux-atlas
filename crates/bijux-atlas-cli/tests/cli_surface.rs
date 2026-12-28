@@ -66,6 +66,48 @@ fn unknown_flag_returns_usage_exit_code_with_machine_error() {
 }
 
 #[test]
+fn ingest_rejects_report_only_with_normalized_replay() {
+    let tmp = tempdir().expect("tempdir");
+    let output_root = tmp.path().join("output");
+    for report_only_args in [&["--report-only"][..], &["--strictness", "report-only"][..]] {
+        for inspection_args in [&[][..], &["--dry-run"][..], &["--explain"][..]] {
+            let output = Command::new(env!("CARGO_BIN_EXE_bijux-atlas"))
+                .args([
+                    "--json",
+                    "ingest",
+                    "--gff3",
+                    "unused.gff3",
+                    "--fasta",
+                    "unused.fa",
+                    "--fai",
+                    "unused.fa.fai",
+                    "--release",
+                    "110",
+                    "--species",
+                    "homo_sapiens",
+                    "--assembly",
+                    "GRCh38",
+                    "--normalized-replay",
+                    "--output-root",
+                ])
+                .arg(&output_root)
+                .args(report_only_args)
+                .args(inspection_args)
+                .output()
+                .expect("run ingest with conflicting options");
+            assert_eq!(output.status.code(), Some(3));
+            let stderr = String::from_utf8(output.stderr).expect("utf8 stderr");
+            assert!(stderr.contains("validation_error"));
+            assert!(
+                stderr.contains("--normalized-replay cannot be combined with --report-only or --strictness report-only"),
+                "unexpected error: {stderr}"
+            );
+            assert!(!output_root.exists());
+        }
+    }
+}
+
+#[test]
 fn missing_query_database_returns_dependency_failure_exit_code() {
     let tmp = tempdir().expect("tempdir");
     let missing_db = tmp.path().join("missing-dir").join("db.sqlite");

@@ -53,6 +53,9 @@ root.
 Identifier, duplicate-gene, Ensembl-key, and sequence-alias policies can change
 stable IDs and counts. Record every non-default choice with source provenance.
 Strictness is part of dataset meaning, not a knob to relax until a run passes.
+Report-only diagnostics (`--report-only` or `--strictness report-only`) do not
+verify normalized replay. Combining either with `--normalized-replay` is
+rejected, including in dry-run and explain mode; use separate runs.
 
 ## Build the committed sample
 

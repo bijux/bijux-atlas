@@ -70,8 +70,10 @@ owned by `bijux-atlas-store`.
   must be selected deliberately.
 - Gene signatures, contig fractions, transcript lengths, and shards are
   declared computations, never implicit release embellishments.
-- Normalized replay mode supports comparing normalization behavior without
-  pretending a different source was ingested.
+- Normalized replay mode verifies the complete decoded record stream against
+  the current extraction's normalized records; the count-only diagnostic
+  does not prove content equality. Replay is not an independent source
+  decode or a production artifact verification.
 
 An anomaly report is not a success token. Consumers must evaluate its severity
 classes and the configured thresholds before treating artifacts as eligible for

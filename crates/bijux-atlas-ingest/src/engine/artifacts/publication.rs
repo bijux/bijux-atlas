@@ -9,7 +9,7 @@ use crate::model::dataset::{
 };
 use serde_json::json;
 
-use super::super::annotation::{replay_counts_from_normalized, write_normalized_jsonl_zst};
+use super::super::annotation::write_normalized_jsonl_zst;
 use super::super::pipeline::{compute_input_hashes, IngestJob};
 use super::super::sources::DecodedIngest;
 use super::super::{IngestError, IngestResult};
@@ -133,24 +133,8 @@ pub fn write_ingest_outputs(
             &decoded.extract.gene_rows,
             &decoded.extract.transcript_rows,
             &decoded.extract.exon_rows,
+            opts.normalized_replay_mode,
         )?;
-        if opts.normalized_replay_mode {
-            let replay = replay_counts_from_normalized(&path)?;
-            if replay.genes != decoded.extract.gene_rows.len() as u64
-                || replay.transcripts != decoded.extract.transcript_rows.len() as u64
-                || replay.exons != decoded.extract.exon_rows.len() as u64
-            {
-                return Err(IngestError(format!(
-                    "normalized replay mismatch: replay=({},{},{}) extracted=({},{},{})",
-                    replay.genes,
-                    replay.transcripts,
-                    replay.exons,
-                    decoded.extract.gene_rows.len(),
-                    decoded.extract.transcript_rows.len(),
-                    decoded.extract.exon_rows.len()
-                )));
-            }
-        }
         Some(path)
     } else {
         None
