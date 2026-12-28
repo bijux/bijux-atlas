@@ -17,8 +17,8 @@
       "sha": "45bfe0192ca1faeb007ade9deae92b16b8254a0d"
     },
     "actions/dependency-review-action": {
-      "ref": "v4.9.0",
-      "sha": "a1d282b36b6f3519aa1f3fc636f609c47dddb294"
+      "ref": "v5.0.1",
+      "sha": "bbc44d14a204704ccc493733616cd1e93a0321ec"
     },
     "actions/deploy-pages": {
       "ref": "v5",
@@ -61,8 +61,8 @@
       "sha": "ef37e7f390d99f746eb8b610417061a60e82a6cc"
     },
     "peter-evans/create-pull-request": {
-      "ref": "v7.0.8",
-      "sha": "5f6978faf089d4d20b00c7766989d076bb2fc7f1"
+      "ref": "v8.1.4",
+      "sha": "197560e40247a4a511e4a792e6dbcfbcabd37b03"
     },
     "softprops/action-gh-release": {
       "ref": "v3.0.6",
