@@ -5,6 +5,8 @@ import copy
 from pathlib import PurePosixPath
 from typing import Any, Literal, TypedDict
 from .docs_routing import validate_destination
+from .foundation_authority import validate_authority
+from .native_workflows import validate as validate_native_workflows
 
 
 class PublicationEntrypoint(TypedDict, total=False):
@@ -139,6 +141,8 @@ def validate_manifest(manifest: dict, repositories: list[str]) -> dict[str, Work
         name = entry["name"]
         if name in by_name:
             raise ValueError(f"duplicate manifest repository: {name}")
+        validate_authority(entry)
+        validate_native_workflows(entry)
         by_name[name] = entry
     selected = []
     for name in repositories:
