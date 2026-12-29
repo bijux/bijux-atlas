@@ -14,7 +14,7 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 - Update the Tokio and zstd dependency groups and tiny_http, retaining the declared Rust toolchain.
 - Preserve advisory exception handling when ripgrep is unavailable, and fail on allowlist read errors.
 - Correct SQLite and store-read benchmark fixtures to satisfy their current input contracts.
-- Leave the shared release action update pending a supported Std synchronization.
+- Adopt accepted Std `669421c1f0d0ffcc7b76079d3dddc4f60c181934`, including the shared release action update, while preserving the independent documentation source pin.
 
 
 ### [#201](https://github.com/bijux/bijux-atlas/pull/201) — consolidate dependency updates and security fixes
