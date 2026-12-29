@@ -67,7 +67,7 @@ fn bench_sqlite_query_latency(c: &mut Criterion) {
 
     c.bench_function("sqlite_query_gene_lookup_p50_p95", |b| {
         b.iter(|| {
-            let gene_id = black_box("GENE1");
+            let gene_id = black_box("gA1");
             let _: String = conn
                 .query_row(
                     "SELECT gene_id FROM gene_summary WHERE gene_id=?1 LIMIT 1",
