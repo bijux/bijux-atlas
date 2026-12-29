@@ -9,6 +9,12 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ## Unreleased
 
+### [#204](https://github.com/bijux/bijux-atlas/pull/204) — Rust runtime and compression dependencies
+
+- Update the Tokio and zstd dependency groups, retaining the declared Rust toolchain.
+- Correct the SQLite benchmark to query a gene ID present in its fixture.
+- Leave the shared release action update pending a supported Std synchronization.
+
 
 ### [#201](https://github.com/bijux/bijux-atlas/pull/201) — consolidate dependency updates and security fixes
 
