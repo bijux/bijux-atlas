@@ -12,7 +12,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/'shared/bijux-ci'))
-from bijux_ci.reporting.family import native_owners
+from bijux_ci.reporting.family import native_owners, OWNING_SHORT_JOB_TIMEOUT_SECONDS
 from bijux_ci.contracts import partitioning
 from bijux_ci.runtime.toolchain import PLAYWRIGHT_BASE_IMAGE
 
@@ -134,7 +134,6 @@ if [[ "$CONTRACT_OPERATION" == standard ]]; then
   sha256sum --check .github/bijux-std-shared.sha256
   python3 .github/scripts/check_pinned_actions.py --manifest-managed .github/standards/repo-config.manifest.json --profile source .github/workflows
   make bijux-std-checks
-  python3 -B shared/bijux-gitlab/pipeline.py --check
   python3 -B shared/bijux-gh/ci/compose.py --check
 else
   python3 - <<'PY_CONTRACT'
@@ -162,6 +161,10 @@ env['PYTHONPATH']=str(Path('shared/bijux-ci').resolve())
 subprocess.run(['python3','-B','-m','bijux_ci.contracts.cli','discover','--output','artifacts/ci/discovery.json'],env=env,check=True)
 PY_DISCOVERY
 '''},upload('contract-discovery','artifacts/ci/discovery.json')]}
+    if include_github_policy:
+        checks['steps'][3]['env']['CONTRACT_UNIT_COMPACT']='1'
+        discovery['steps'][3]['run']=discovery['steps'][3]['run'].replace(
+            "'discover','--output'", "'discover','--compact','--output'")
     jobs['contract-discovery']=discovery
     jobs['diagram-dependency']={'name':'std / diagram dependency qualification','needs':'input-plan','runs-on':'ubuntu-24.04',
         'timeout-minutes':3,'container':{'image':PLAYWRIGHT_BASE_IMAGE},'permissions':{'contents':'read'},'steps':[
@@ -240,6 +243,35 @@ PYTHONPATH=shared/bijux-ci python3 -B -m bijux_ci.runtime.bootstrap --root \"$GI
                     'uses':'actions/cache/save@'+CACHE_REVISION,'with':{'path':'artifacts/ci/runtime/supply','key':cache_key}})
             else:steps.append(step)
         if 'steps' in job:job['steps']=steps
+    if include_github_policy:
+        for job in jobs.values():
+            if job.get('timeout-minutes') == 3:
+                job['timeout-minutes'] = OWNING_SHORT_JOB_TIMEOUT_SECONDS // 60
+        first_supply=next(index for index,step in enumerate(checks['steps'])
+                          if step.get('id')=='runtime-supply-restore')
+        checks['steps'].insert(first_supply,{
+            'name':'Prove retired GitLab services unavailable before bootstrap',
+            'if':"${{ matrix.check == 'standard' }}",
+            'run':'PYTHONPATH=shared/bijux-ci python3 -B -m bijux_ci.runtime.isolation --root "$GITHUB_WORKSPACE"'})
+        checks['steps'].insert(-1,{'name':'Verify real retained IaC consumer without GitLab',
+            'if':"${{ matrix.check == 'standard' }}",'run':"""set -euo pipefail
+PYTHONPATH=shared/bijux-ci python3 -B -m bijux_ci.execution.bootstrap_contracts
+python3 - <<'PY_COMPATIBILITY'
+from pathlib import Path
+import os,subprocess
+root=Path.cwd()
+environment=dict(os.environ,PATH=str(root/'artifacts/ci/contracts/python/bin')+os.pathsep+os.environ['PATH'],
+    PYTHONPATH=str(root/'shared/bijux-ci'))
+subprocess.run(['python3','-B','-m','bijux_ci.runtime.compatibility','--root',str(root)],env=environment,check=True)
+PY_COMPATIBILITY
+"""})
+        checks['steps'].append({'name':'Observe cross-repository artifact read using the job token',
+            'if':"${{ matrix.check == 'standard' }}",'env':{'GH_TOKEN':'${{ github.token }}'},
+            'run':'PYTHONPATH=shared/bijux-ci python3 -B -m bijux_ci.runtime.artifact_access --root "$GITHUB_WORKSPACE"'})
+        receipt=upload('provider-independent-bootstrap',
+            'artifacts/ci/runtime/gitlab-unavailable.json\nartifacts/ci/runtime/installed.json\nartifacts/ci/runtime/package-inventories.json\nartifacts/ci/runtime/contracts.json\nartifacts/ci/runtime/cross-repository-artifact-read.json\nartifacts/ci/consumer-compatibility/*.log\nartifacts/ci/consumer-compatibility/receipt.json')
+        receipt['if']="${{ always() && matrix.check == 'standard' }}"
+        checks['steps'].append(receipt)
     if source_revision is not None:
         for job in jobs.values():
             for step in job.get('steps',[]):
