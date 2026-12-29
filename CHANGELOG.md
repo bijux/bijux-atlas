@@ -11,7 +11,8 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### [#204](https://github.com/bijux/bijux-atlas/pull/204) — Rust runtime and compression dependencies
 
-- Update the Tokio and zstd dependency groups, retaining the declared Rust toolchain.
+- Update the Tokio and zstd dependency groups and tiny_http, retaining the declared Rust toolchain.
+- Preserve advisory exception handling when ripgrep is unavailable, and fail on allowlist read errors.
 - Correct SQLite and store-read benchmark fixtures to satisfy their current input contracts.
 - Leave the shared release action update pending a supported Std synchronization.
 
