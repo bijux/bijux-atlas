@@ -15,6 +15,7 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 - Preserve advisory exception handling when ripgrep is unavailable, and fail on allowlist read errors.
 - Correct SQLite and store-read benchmark fixtures to satisfy their current input contracts.
 - Adopt accepted Std `669421c1f0d0ffcc7b76079d3dddc4f60c181934`, including the shared release action update, while preserving the independent documentation source pin.
+- Align the repository action inventory with the accepted Ruby and release action pins.
 
 
 ### [#201](https://github.com/bijux/bijux-atlas/pull/201) — consolidate dependency updates and security fixes
