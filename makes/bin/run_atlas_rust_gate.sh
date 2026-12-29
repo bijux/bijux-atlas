@@ -12,13 +12,14 @@ fi
 if [[ "${1:-}" == "audit" ]]; then
   allowlist="${repo_root}/configs/sources/security/audit-allowlist.toml"
   if [[ -f "${allowlist}" ]]; then
-    audit_ignore_args="$(
-      rg -o --no-line-number 'RUSTSEC-[0-9]{4}-[0-9]{4}' "${allowlist}" |
-        sort -u |
-        sed 's/^/--ignore /' |
-        paste -sd ' ' - || true
-    )"
-    if [[ -n "${audit_ignore_args}" ]]; then
+    match_status=0
+    matches="$(grep -Eo 'RUSTSEC-[0-9]{4}-[0-9]{4}' "${allowlist}")" || match_status=$?
+    if (( match_status > 1 )); then
+      echo "unable to read Rust advisory allowlist: ${allowlist}" >&2
+      exit "${match_status}"
+    fi
+    if [[ -n "${matches}" ]]; then
+      audit_ignore_args="$(printf '%s\n' "${matches}" | sort -u | sed 's/^/--ignore /' | paste -sd ' ' -)"
       export RUST_AUDIT_IGNORE_ARGS="${audit_ignore_args}"
     fi
   fi

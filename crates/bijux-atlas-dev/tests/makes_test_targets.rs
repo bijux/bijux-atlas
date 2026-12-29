@@ -205,8 +205,6 @@ fn repository_adapter_replaces_copied_gate_implementations() {
         .expect("read Atlas Rust gate adapter");
     assert!(adapter.contains(".bijux/shared/bijux-makes-rs/scripts/rust_gate.sh"));
     assert!(adapter.contains("exec \"${shared_gate}\" \"$@\""));
-    assert!(adapter.contains("paste -sd ' ' - || true"));
-    assert!(adapter.contains("if [[ -n \"${audit_ignore_args}\" ]]; then"));
 
     for relative_path in [
         "makes/bin/nextest_expr.sh",
@@ -289,4 +287,55 @@ fn make_target_list_wrapper_uses_target_list_surface() {
         !target_block.contains("make surface"),
         "makes-target-list should not reuse the surface report envelope"
     );
+}
+
+#[cfg(unix)]
+#[test]
+fn audit_adapter_reads_allowlist_without_ripgrep() {
+    use std::os::unix::fs::PermissionsExt;
+    use std::process::Command;
+
+    let temp = tempfile::tempdir().expect("temporary repository");
+    let root = temp.path();
+    let initialized = Command::new("git")
+        .args(["init", "--quiet"])
+        .current_dir(root)
+        .status()
+        .expect("initialize repository");
+    assert!(initialized.success());
+    let gate = root.join(".bijux/shared/bijux-makes-rs/scripts/rust_gate.sh");
+    fs::create_dir_all(gate.parent().expect("gate directory")).expect("create gate directory");
+    fs::write(
+        &gate,
+        "#!/bin/sh\nprintf '%s' \"${RUST_AUDIT_IGNORE_ARGS-}\"\n",
+    )
+    .expect("write gate");
+    fs::set_permissions(&gate, fs::Permissions::from_mode(0o755)).expect("make gate executable");
+    let allowlist = root.join("configs/sources/security/audit-allowlist.toml");
+    fs::create_dir_all(allowlist.parent().expect("allowlist directory"))
+        .expect("create allowlist directory");
+    let adapter = workspace_root().join("makes/bin/run_atlas_rust_gate.sh");
+    for (input, expected) in [
+        ("# empty\n", ""),
+        (
+            "RUSTSEC-2026-0002\nRUSTSEC-2025-0001\nRUSTSEC-2026-0002\n",
+            "--ignore RUSTSEC-2025-0001 --ignore RUSTSEC-2026-0002",
+        ),
+    ] {
+        fs::write(&allowlist, input).expect("write allowlist");
+        let output = Command::new("bash")
+            .arg(&adapter)
+            .arg("audit")
+            .current_dir(root)
+            .env("PATH", "/usr/bin:/bin")
+            .env_remove("RUST_AUDIT_IGNORE_ARGS")
+            .output()
+            .expect("run audit adapter");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        assert_eq!(String::from_utf8_lossy(&output.stdout), expected);
+    }
 }
