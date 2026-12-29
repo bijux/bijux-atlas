@@ -65,8 +65,8 @@
       "sha": "197560e40247a4a511e4a792e6dbcfbcabd37b03"
     },
     "softprops/action-gh-release": {
-      "ref": "v3.0.6",
-      "sha": "76df9a0d4636bcedaa4271df5a97749b18adabf5"
+      "ref": "v3.1.1",
+      "sha": "4b16ca36ffa01f3b44351ceb81325d21f48602d5"
     },
     "actions/github-script": {
       "ref": "v9.0.0",
@@ -85,8 +85,8 @@
       "sha": "9000827ccba6bdab643e8b6fd33ac0654aef8333"
     },
     "ruby/setup-ruby": {
-      "sha": "d04e0ade5751d863a3a446549819cebffb0a6973",
-      "ref": "v1.349.0"
+      "sha": "34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b",
+      "ref": "v1.353.0"
     }
   },
   "images": {
