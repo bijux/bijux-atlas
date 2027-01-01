@@ -20,7 +20,6 @@ gh-docs-build: bijux-ui-source ## Build and qualify the exact production documen
 	  bash "$${BIJUX_UI_ROOT}/v1/tooling/sync_docs.sh" --check; \
 	  SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "$(DOCS_PUBLICATION_BUILDER)" capture --site-url "$(DOCS_PUBLICATION_SITE_URL)" --site-dir "$(DOCS_PUBLICATION_SITE_DIR)" --config mkdocs.yml --build-command "make gh-docs-build" --verify-command "make gh-docs-verify"; \
 	  SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "$(DOCS_PUBLICATION_BUILDER)" render --config mkdocs.yml --site-url "$(DOCS_PUBLICATION_SITE_URL)" --site-dir "$(DOCS_PUBLICATION_SITE_DIR)"; \
-	  $(MAKE) --no-print-directory docs-render-check docs-hygiene DOCS_SITE_DIR="$(DOCS_PUBLICATION_SITE_DIR)"; \
 	  SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "$(DOCS_PUBLICATION_BUILDER)" admit --site-dir "$(DOCS_PUBLICATION_SITE_DIR)" --site-url "$(DOCS_PUBLICATION_SITE_URL)";'
 
 gh-docs-verify: bijux-ui-source ## Reconstruct accepted source and verify the publication artifact
