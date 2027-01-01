@@ -10,7 +10,6 @@ import sys
 from bijux_ci.contracts.discovery import require
 from bijux_ci.contracts import partitioning
 from bijux_ci.reporting.artifacts import archive_members
-from bijux_ci.reporting.browser import verify_inputs
 from bijux_ci.reporting.family import population,report
 from native import NativeAPI
 import reviews
@@ -35,9 +34,23 @@ def without_signer(native,name):
     return {**native,'jobs':{'total_count':len(jobs)-1,'jobs':[row for row in jobs if row['name']!=name]}}
 
 
+def accepted_owners(config,before,signer):
+    """Admit exactly the complete standards-owned population."""
+    expected=config['owners']
+    require(config.get('standards_only_enabled') is True and isinstance(expected,dict) and expected
+            and signer not in expected and all(isinstance(row,dict) and row.get('frontend') is False for row in expected.values()),
+            'Accepted standards owner declaration is unavailable')
+    jobs=before.get('jobs',{}).get('jobs')
+    require(isinstance(jobs,list) and all(isinstance(row,dict) for row in jobs)
+            and {row.get('name') for row in jobs}==set(expected)|{signer},
+            'Native owners do not match the complete standards family')
+    return expected
+
+
 def standard(api,before,config,context_sha):
     partition_count=partitioning.configured_partitions()
-    expected=config['owners'];signer='std / origin / execution origin'
+    signer='std / origin / execution origin'
+    expected=accepted_owners(config,before,signer)
     all_owners={**expected,signer:dict(frontend=False,timeout_seconds=300)}
     population(all_owners,before,active_report=signer)
     plain=without_signer(before,signer)
@@ -52,7 +65,8 @@ def standard(api,before,config,context_sha):
     candidate_bytes=report_archive['files']['family.json'];candidate=strict_json(candidate_bytes)
     inputs=strict_json(report_archive['files']['inputs.json'])
     repeated=strict_json(report_archive['files']['discovery.json'])
-    require(isinstance(inputs,dict) and set(inputs)=={'discovery','partitions','repeated_discovery','frontend','frontend_inputs'}
+    input_keys={'discovery','partitions','repeated_discovery'}
+    require(isinstance(inputs,dict) and set(inputs)==input_keys
             and inputs['repeated_discovery']==repeated,'Complete report input ownership differs')
     physical=[]
     def receipt(name,member,owner,extra=()):
@@ -70,18 +84,10 @@ def standard(api,before,config,context_sha):
         value,_=receipt('contracts-'+suffix+'-'+str(index),'unit-results.json',owner)
         require(value.get('partition_index')==index,'Receipt differs from its exact physical partition owner')
         partitions.append(value)
-    frontend,archive=receipt('frontend-coverage-'+suffix,'frontend-coverage.json','std / navigation',('frontend-inputs.json',))
-    frontend_inputs=strict_json(archive['files']['frontend-inputs.json'])
-    require(discovery==inputs['discovery'] and partitions==inputs['partitions'] and frontend==inputs['frontend']
-            and frontend_inputs==inputs['frontend_inputs'],'Report inputs differ from independently downloaded immutable owner artifacts')
-    evaluated=verify_inputs(frontend_inputs,reserve=api.reserve_expansion)
-    controls=frontend.get('owned_controls')
-    require(isinstance(controls,dict) and controls.get('_verification')=='producer-asserted-unverified',
-            'Owned control outcomes require explicit unverified producer-assertion classification')
-    require(evaluated=={key:value for key,value in frontend.items() if key!='owned_controls'},
-            'Frontend aggregate differs from independently evaluated original case and JUnit evidence')
+    require(discovery==inputs['discovery'] and partitions==inputs['partitions'],
+            'Report inputs differ from independently downloaded immutable owner artifacts')
     result=report(expected,plain,source=context_sha,discovery=discovery,repeated_discovery=repeated,
-                  partitions=partitions,frontend=frontend)
+                  partitions=partitions,frontend=None)
     require(isinstance(candidate,dict) and candidate.get('validation')=='passed'
             and candidate.get('report_completion')=='pending' and candidate.get('origin_verification')=='unavailable'
             and candidate.get('artifacts')==physical,'Candidate report did not retain exact immutable physical owner inputs')
