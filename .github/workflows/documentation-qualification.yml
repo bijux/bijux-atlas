@@ -1,0 +1,68 @@
+name: documentation qualification
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'makes/**'
+      - 'mkdocs*.yml'
+      - '.github/standards/bijux-ui.sha'
+      - '.github/workflows/documentation-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  publication:
+    name: documentation / source publication
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.11.17'
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: '0.11.17'
+      - name: Normalize disposable runner bytecode
+        run: |
+          python -B - <<'PY'
+          import os, pathlib, sysconfig
+          toolcache = pathlib.Path(os.environ['RUNNER_TOOL_CACHE']).resolve(strict=True)
+          stdlib = pathlib.Path(sysconfig.get_path('stdlib')).resolve(strict=True)
+          if os.environ.get('GITHUB_ACTIONS') != 'true' or not stdlib.is_relative_to(toolcache):
+              raise RuntimeError('Refusing to modify a non-runner Python installation')
+          for directory, children, names in os.walk(stdlib, followlinks=False):
+              children[:] = [name for name in children if name != 'site-packages']
+              parent = pathlib.Path(directory)
+              if parent.name == '__pycache__':
+                  for name in names:
+                      path = parent / name
+                      if path.suffix == '.pyc':
+                          if path.is_symlink() or not path.is_file():
+                              raise RuntimeError('Refusing a non-regular bytecode cache')
+                          path.unlink()
+          PY
+      - name: Build and verify accepted UI documentation
+        env:
+          SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          export GITHUB_SHA="$SOURCE_COMMIT"
+          make --no-print-directory gh-docs-install
+          make --no-print-directory gh-docs-build
+          make --no-print-directory gh-docs-verify
+      - name: Retain verified site and receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: atlas-documentation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/docs/site
+            artifacts/website-security
+          if-no-files-found: error
+          retention-days: 90
