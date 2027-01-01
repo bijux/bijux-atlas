@@ -87,6 +87,10 @@
     "ruby/setup-ruby": {
       "sha": "34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b",
       "ref": "v1.353.0"
+    },
+    "bijux/bijux-ui/.github/workflows/deploy-documentation.yml": {
+      "ref": "7a1f5061fcac4cdd45ce0a82c25371fab7ab1e00",
+      "sha": "7a1f5061fcac4cdd45ce0a82c25371fab7ab1e00"
     }
   },
   "images": {

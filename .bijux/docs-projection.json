@@ -176,7 +176,7 @@
   "schema": 1,
   "source": {
     "mode": "accepted-github",
-    "origin": "https://github.com/bijux/bijux-std.git",
-    "sha": "0721b9104440e8df231d24d854c225fffd0a19ae"
+    "origin": "https://github.com/bijux/bijux-ui.git",
+    "sha": "7a1f5061fcac4cdd45ce0a82c25371fab7ab1e00"
   }
 }

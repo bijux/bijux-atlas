@@ -9,6 +9,11 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ## Unreleased
 
+### [#205](https://github.com/bijux/bijux-atlas/pull/205) — publish Atlas documentation through UI
+
+- Select accepted bijux-ui/v1 as the renderer and regenerate the publication caller from accepted Std.
+- Replace the vendored Std renderer and qualify the exact publication artifact without deploying.
+
 ### [#204](https://github.com/bijux/bijux-atlas/pull/204) — Rust runtime and compression dependencies
 
 - Update the Tokio and zstd dependency groups and tiny_http, retaining the declared Rust toolchain.
